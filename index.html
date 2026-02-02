@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uma Perguntinha... 💕</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #444;
+  }
+
+  body {
+    background: #fff0f3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card {
+    text-align: center;
+    padding: 32px 24px;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .card.hidden {
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+  }
+
+  .card img {
+    width: 450px;
+    height: 450px;
+    object-fit: contain;
+    margin-bottom: 24px;
+  }
+
+  .question {
+    font-size: 1.4rem;
+    color: #333;
+    margin-bottom: 28px;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .btn {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 10px 32px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .btn:active { transform: scale(0.96) !important; }
+
+  .btn-sim {
+    background: #6bbf6b;
+    color: #fff;
+  }
+  .btn-sim:hover {
+    background: #5aad5a;
+    transform: scale(1.03);
+  }
+
+  .btn-nao {
+    background: #e07070;
+    color: #fff;
+    position: fixed;
+    z-index: 100;
+    transition: none;
+  }
+  .btn-nao.in-flow {
+    position: relative;
+  }
+
+  /* Celebration */
+  .celebration {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fff0f3;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+    padding: 24px;
+  }
+  .celebration.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .celebration-emoji {
+    font-size: 4rem;
+    margin-bottom: 16px;
+    animation: pop 0.4s ease 0.2s both;
+  }
+  .celebration-text {
+    font-size: 1.5rem;
+    color: #333;
+    text-align: center;
+    animation: pop 0.4s ease 0.4s both;
+  }
+  .celebration-sub {
+    font-size: 0.95rem;
+    color: #888;
+    margin-top: 8px;
+    animation: pop 0.4s ease 0.6s both;
+  }
+
+  @keyframes pop {
+    0%   { opacity: 0; transform: scale(0.7); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .heart-particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 60;
+    animation: fly 1.5s ease-out forwards;
+  }
+  @keyframes fly {
+    0%   { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.3); }
+  }
+
+  .escape-msg {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 200;
+    font-size: 0.9rem;
+    color: #c05070;
+    background: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .escape-msg.visible { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="escape-msg" id="escapeMsg"></div>
+
+<div class="card" id="card">
+  <img src="cat.png" alt="Gatinho fofo">
+  <p class="question">Você ainda me ama?</p>
+  <div class="buttons">
+    <button class="btn btn-sim" id="btnSim">Sim</button>
+    <button class="btn btn-nao in-flow" id="btnNao">Não</button>
+  </div>
+</div>
+
+<div class="celebration" id="celebration">
+  <div class="celebration-emoji">😮‍💨</div>
+  <p class="celebration-text">Ufa, ainda bem! Tô aliviado</p>
+  <p class="celebration-sub">Eu sabia que você ia apertar Sim 😏</p>
+</div>
+
+<script>
+  const btnNao = document.getElementById('btnNao');
+  const btnSim = document.getElementById('btnSim');
+  const escapeMsgEl = document.getElementById('escapeMsg');
+  let escapeNum = 0;
+  let simScale = 1;
+
+  function escapeNao() {
+    escapeNum++;
+
+    if (btnNao.classList.contains('in-flow')) {
+      const rect = btnNao.getBoundingClientRect();
+      btnNao.classList.remove('in-flow');
+      btnNao.style.left = rect.left + 'px';
+      btnNao.style.top = rect.top + 'px';
+    }
+
+    const pad = 20;
+    const bw = btnNao.offsetWidth;
+    const bh = btnNao.offsetHeight;
+    const nx = pad + Math.random() * (window.innerWidth - bw - pad * 2);
+    const ny = pad + Math.random() * (window.innerHeight - bh - pad * 2);
+    btnNao.style.left = nx + 'px';
+    btnNao.style.top = ny + 'px';
+
+    simScale += 0.25;
+    btnSim.style.transform = 'scale(' + simScale + ')';
+
+    const msgs = [
+      'Tenta de novo 😏', 'Não vai conseguir 😜', 'Desiste! 😂',
+      'Hahaha 🤭', 'Impossível! 💪', 'Aceita logo 🥰',
+      'Só tem uma opção 😘', 'Eu avisei! 😆', 'Tá difícil né? 😂',
+      'Aperta o Sim! 💖'
+    ];
+    escapeMsgEl.textContent = msgs[Math.min(escapeNum - 1, msgs.length - 1)];
+    escapeMsgEl.classList.add('visible');
+  }
+
+  btnNao.addEventListener('mouseenter', escapeNao);
+  btnNao.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    escapeNao();
+  }, { passive: false });
+
+  let celebrated = false;
+  btnSim.addEventListener('mousedown', celebrate);
+  btnSim.addEventListener('touchstart', celebrate);
+
+  function celebrate() {
+    if (celebrated) return;
+    celebrated = true;
+    document.getElementById('card').classList.add('hidden');
+    btnNao.style.display = 'none';
+    escapeMsgEl.style.display = 'none';
+
+    setTimeout(function() {
+      document.getElementById('celebration').classList.add('active');
+      spawnHearts();
+    }, 250);
+  }
+
+  function spawnHearts() {
+    var emojis = ['💖','💕','💗','❤️','🩷','✨'];
+    var cx = window.innerWidth / 2;
+    var cy = window.innerHeight / 2;
+    for (var i = 0; i < 25; i++) {
+      (function(i) {
+        setTimeout(function() {
+          var el = document.createElement('div');
+          el.className = 'heart-particle';
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.left = cx + 'px';
+          el.style.top = cy + 'px';
+          el.style.fontSize = (16 + Math.random() * 24) + 'px';
+          var angle = Math.random() * Math.PI * 2;
+          var dist = 100 + Math.random() * 220;
+          el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+          el.style.setProperty('--ty', Math.sin(angle) * dist - 60 + 'px');
+          document.body.appendChild(el);
+          setTimeout(function() { el.remove(); }, 1800);
+        }, i * 50);
+      })(i);
+    }
+  }
+</script>
+</body>
+</html>
